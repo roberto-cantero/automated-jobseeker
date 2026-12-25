@@ -9,3 +9,7 @@
 - [ ] Nothing is sent without an Approval
 - [ ] At any human check it stops and hands over the Final Click
 - [ ] Each result is recorded, including failures
+
+## Comments
+
+- Checked on a live page: Ashby application pages load Google reCAPTCHA. That makes them Gated Sites, so the system fills them in and the Applicant makes the Final Click.
