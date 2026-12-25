@@ -4,6 +4,9 @@ node_modules/
 private/
 *.pdf
 *.docx
-profile.json
-shortlist.*
-seen.json
+# Only at the root, so these never hide source files such as src/shortlist.ts
+/profile.json
+/shortlist.*
+/seen.json
+/employer-boards.json*
+/career-ops/
