@@ -4,8 +4,10 @@ export type Posting = {
   url: string;
   title: string;
   company: string;
-  /** Countries the employer accepts. Empty means anywhere. */
-  countries: string[];
+  /** Countries the employer accepts. Empty means anywhere, undefined means it does not say. */
+  countries: string[] | undefined;
+  /** Undefined means the employer does not say. */
+  remote: boolean | undefined;
   /** Plain text. */
   description: string;
   postedAt: Date;
@@ -15,6 +17,8 @@ export type Posting = {
 export type Profile = {
   country: string;
   countryCode: string;
+  /** Every place name in a location that includes the Applicant: country, city, regions. */
+  placeNames: string[];
   /** Hours the Applicant cannot work, in their own time zone. */
   unavailable: { timeZone: string; from: string; to: string };
   /** Monthly. */

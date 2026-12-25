@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fetchHimalayas, HttpError } from "../src/himalayas.ts";
+import { fetchHimalayas } from "../src/himalayas.ts";
+import { HttpError } from "../src/web.ts";
 
 const now = new Date(1798160000 * 1000);
 const noWait = { now, maxAgeDays: 30, sleep: async () => {} };

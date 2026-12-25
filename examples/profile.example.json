@@ -1,6 +1,7 @@
 {
   "country": "Philippines",
   "countryCode": "PH",
+  "placeNames": ["Philippines", "Manila", "APAC", "Asia", "Southeast Asia"],
   "unavailable": { "timeZone": "Asia/Manila", "from": "02:00", "to": "06:00" },
   "payFloor": { "amount": 1000, "currency": "USD" },
   "usdRates": { "PHP": 0.0156, "EUR": 1.15, "GBP": 1.33, "AUD": 0.66, "SGD": 0.78, "CAD": 0.72 },

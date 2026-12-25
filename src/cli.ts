@@ -1,8 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { updateEmployerStore } from "./employer-store.ts";
 import { fetchHimalayas } from "./himalayas.ts";
 import { buildShortlist } from "./shortlist.ts";
+import { sweepEmployerBoards } from "./sweep.ts";
 import type { Kept, Profile } from "./types.ts";
 
 // Everything personal lives here, outside this public repo.
@@ -17,7 +19,21 @@ const seenPath = join(home, "seen.json");
 const seen = new Set<string>(existsSync(seenPath) ? JSON.parse(readFileSync(seenPath, "utf8")) : []);
 
 const now = new Date();
-const { postings, failures } = await fetchHimalayas(profile.searches, profile.countryCode, { now, maxAgeDays: profile.maxAgeDays });
+const careerOpsDir = process.env.CAREER_OPS_DIR ?? join(homedir(), "career-ops");
+const minutes = Number(process.env.SWEEP_MINUTES ?? 8);
+
+const noSweep = { offers: [], progress: [], failures: existsSync(careerOpsDir) ? [] : [`employer boards: career-ops not found at ${careerOpsDir}`] };
+const willSweep = minutes > 0 && existsSync(careerOpsDir);
+if (willSweep) console.log(`Reading job boards, up to ${minutes} minutes...`);
+const [himalayas, sweep] = await Promise.all([
+  fetchHimalayas(profile.searches, profile.countryCode, { now, maxAgeDays: profile.maxAgeDays }),
+  willSweep ? sweepEmployerBoards({ careerOpsDir, home, maxAgeDays: profile.maxAgeDays, limitMs: minutes * 60_000 }) : noSweep,
+]);
+const employers = await updateEmployerStore(join(home, "employer-boards.json"), sweep.offers, profile, now);
+const failures = [...himalayas.failures, ...sweep.failures, ...(employers.waiting ? [`${employers.waiting} employer postings could not be read, will retry next run`] : []), ...(employers.unreadable ? [`${employers.unreadable} employer postings are on sites this tool cannot read`] : [])];
+
+// Employers' own pages come first: applying there is better than through an aggregator.
+const postings = [...employers.postings, ...himalayas.postings];
 const { kept, rejected } = buildShortlist(postings, profile, now);
 
 const pay = ({ posting: { pay } }: Kept) => (pay ? `${pay.currency} ${pay.min || "?"}-${pay.max}/${pay.period}` : "not stated");
@@ -34,11 +50,13 @@ const reasons = Object.entries(Object.groupBy(rejected, (r) => r.reason.replace(
 mkdirSync(home, { recursive: true });
 writeFileSync(join(home, "shortlist.md"), [
   `# Shortlist, ${now.toISOString().slice(0, 10)}`, `## New (${fresh.length})`, table(fresh), `## Seen before (${known.length})`, table(known),
-  "## Rejected", reasons.join("\n"), ...(failures.length ? ["## Searches that failed", failures.map((f) => `- ${f}`).join("\n")] : []),
+  "## Rejected", [...reasons, `- new employer postings located elsewhere: ${employers.elsewhere}`].join("\n"),
+  ...(sweep.progress.length ? ["## Employer boards read", sweep.progress.map((line) => `- ${line}`).join("\n")] : []), ...(failures.length ? ["## Problems this run", failures.map((f) => `- ${f}`).join("\n")] : []),
 ].join("\n\n") + "\n");
 writeFileSync(join(home, "shortlist.json"), JSON.stringify({ kept, rejected: rejected.map((r) => ({ url: r.posting.url, title: r.posting.title, company: r.posting.company, reason: r.reason })) }, null, 1));
 writeFileSync(seenPath, JSON.stringify([...new Set([...seen, ...kept.map((k) => k.posting.url)])]));
 console.log(`${postings.length} postings read, ${kept.length} kept (${fresh.length} new), ${rejected.length} rejected.`);
-if (failures.length) console.error(`Searches that failed: ${failures.join(", ")}`);
+for (const line of sweep.progress) console.log(`  ${line}`);
+if (failures.length) console.error(`Problems: ${failures.join("; ")}`);
 console.log(`Open ${join(home, "shortlist.md")}`);
 if (!postings.length) process.exit(1);
