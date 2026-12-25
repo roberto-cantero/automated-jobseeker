@@ -1,0 +1,9 @@
+node_modules/
+.env*
+# Personal data never belongs in this public repo
+private/
+*.pdf
+*.docx
+profile.json
+shortlist.*
+seen.json

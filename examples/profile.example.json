@@ -1,0 +1,13 @@
+{
+  "country": "Philippines",
+  "countryCode": "PH",
+  "unavailable": { "timeZone": "Asia/Manila", "from": "02:00", "to": "06:00" },
+  "payFloor": { "amount": 1000, "currency": "USD" },
+  "usdRates": { "PHP": 0.0156, "EUR": 1.15, "GBP": 1.33, "AUD": 0.66, "SGD": 0.78, "CAD": 0.72 },
+  "maxYears": 4,
+  "comfortableYears": 2,
+  "maxAgeDays": 30,
+  "searches": ["ai automation", "n8n"],
+  "skills": ["n8n", "python"],
+  "excludeCompanies": ["Example Gig Platform"]
+}

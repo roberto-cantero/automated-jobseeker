@@ -26,6 +26,14 @@ _Avoid_: Score, threshold, cutoff
 The share of **Postings** above the **Fit Bar** that were applied to. This is what "quantity" means here, not a fixed number per day.
 _Avoid_: Volume, quota
 
+**Lane**:
+The kind of role a **Posting** is: automation, **Bottleneck Role**, AI engineer, or ML and vision. Lanes set the order of preference.
+_Avoid_: Category, track
+
+**Bottleneck Role**:
+A role where the person talks to a business, finds what slows it down, and builds the fix themselves. It goes by many titles, so it is recognised by its description.
+_Avoid_: Forward deployed engineer, solutions engineer, consultant
+
 ### Applying
 
 **Packet**:
@@ -35,6 +43,10 @@ _Avoid_: Application (before it is sent), bundle
 **Application**:
 A **Packet** that has been sent to the employer.
 _Avoid_: Submission
+
+**Approval**:
+The **Applicant**'s yes to one **Packet** after reading it. Every **Packet** needs one, whoever sends it.
+_Avoid_: Final Click, review
 
 **Gated Site**:
 A site that prohibits automated applications, or that asks the visitor to prove they are human.
